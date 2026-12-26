@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yearbook Invitation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: sans-serif;
+    }
+
+    /* Khung giữ đúng tỷ lệ 16:9 của ảnh Canva */
+    .stage {
+      position: relative;
+      width: 100vw;
+      max-width: 100vw;
+      aspect-ratio: 16 / 9;
+      max-height: 100vh;
+      overflow: hidden;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(1.03);
+      pointer-events: none;
+      visibility: hidden;
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.78s;
+      will-change: transform, opacity;
+    }
+
+    .page.active {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s;
+    }
+
+    .page img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      transform: scale(1.04);
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .page.active img {
+      transform: scale(1);
+    }
+
+    /* Các vùng bấm vô hình */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      z-index: 10;
+      -webkit-tap-highlight-color: transparent;
+      /* Nếu muốn nhìn thấy khung để tự căn chỉnh lại, bỏ dấu chú thích dòng dưới: */
+      /* border: 2px solid red; background: rgba(255,0,0,0.2); */
+    }
+
+    /* Gợi ý nhịp thở nhẹ cho con dấu sáp */
+    .seal-hint {
+      animation: sealPulse 2.3s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    /* Trang 3: bấm chỗ nào khác cũng qua trang 4 */
+    .full-click {
+      inset: 0;
+      z-index: 5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .page, .page img, .seal-hint {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- File nhạc nền -->
+  <audio id="bgMusic" src="nhac.mp3" preload="metadata" loop></audio>
+
+  <div class="stage">
+    <!-- TRANG 1 -->
+    <div class="page active" id="page1">
+      <img src="1.png" alt="Trang 1" decoding="async" />
+      <!-- Con dấu sáp -->
+      <div class="hotspot seal-hint"
+           id="sealBtn"
+           style="left: 46%; top: 70%; width: 8%; height: 14%; border-radius: 50%;"
+           title="Mở thiệp"
+           onclick="openInvitation()"></div>
+    </div>
+
+    <!-- TRANG 2 -->
+    <div class="page" id="page2">
+      <img src="2.png" alt="Trang 2" decoding="async" />
+      <!-- Bông hồng đỏ -->
+      <div class="hotspot"
+           style="left: 46%; top: 64%; width: 8%; height: 15%; border-radius: 50%;"
+           title="Nhấn vào bông hồng"
+           onclick="goToPage(3)"></div>
+    </div>
+
+    <!-- TRANG 3 -->
+    <div class="page" id="page3">
+      <img src="3.png" alt="Trang 3" decoding="async" />
+      <!-- Bấm bất kỳ đâu khác để qua trang 4 -->
+      <div class="hotspot full-click" onclick="goToPage(4)"></div>
+      <!-- Dòng địa điểm THPT XUÂN TRƯỜNG (nằm đè lên full-click) -->
+      <a class="hotspot"
+         href="https://maps.app.goo.gl/sGSrbjWNyyjxdbkAA"
+         target="_blank"
+         rel="noopener noreferrer"
+         style="left: 22%; top: 71%; width: 23%; height: 8%; z-index: 20;"
+         title="Xem vị trí trường"
+         onclick="event.stopPropagation()"></a>
+    </div>
+
+    <!-- TRANG 4 -->
+    <div class="page" id="page4">
+      <img src="4.png" alt="Trang 4" decoding="async" />
+      <!-- Ô bo góc bên trái -> mở link form -->
+      <a class="hotspot"
+         href="https://tally.so/r/PdKx2P"
+         target="_blank"
+         rel="noopener noreferrer"
+         style="left: 17.5%; top: 61%; width: 11.5%; height: 21%; border-radius: 18px;"
+         title="Đồng ý tham gia"></a>
+      <!-- Ô bo góc bên phải -> qua trang 5 -->
+      <div class="hotspot"
+           style="left: 70.5%; top: 61%; width: 16.5%; height: 21%; border-radius: 18px;"
+           title="Từ chối"
+           onclick="goToPage(5)"></div>
+    </div>
+
+    <!-- TRANG 5 -->
+    <div class="page" id="page5">
+      <img src="5.png" alt="Trang 5" decoding="async" />
+    </div>
+  </div>
+
+  <script>
+    const bgMusic = document.getElementById('bgMusic');
+    const sealBtn = document.getElementById('sealBtn');
+    let preloaded = false;
+
+    function preloadRemainingPages() {
+      if (preloaded) return;
+      preloaded = true;
+      ['2.png', '3.png', '4.png', '5.png'].forEach((src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    }
+
+    function goToPage(num) {
+      document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
+      const target = document.getElementById('page' + num);
+      if (target) target.classList.add('active');
+    }
+
+    function openInvitation() {
+      if (sealBtn) sealBtn.classList.remove('seal-hint');
+      preloadRemainingPages();
+      bgMusic.play().catch((err) => console.log('Không phát được nhạc:', err));
+      goToPage(2);
+    }
+
+    // Tải ngầm các trang sau khi trình duyệt rảnh
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(preloadRemainingPages, { timeout: 2000 });
+    } else {
+      window.addEventListener('load', () => setTimeout(preloadRemainingPages, 800));
+    }
+  </script>
+
+</body>
+</html>
